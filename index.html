@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>卓玛 · 生日档案</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- 音乐开关 -->
+  <button id="music-toggle" class="music-toggle" aria-label="音乐" title="音乐">🎵</button>
+
+  <main id="app">
+
+    <!-- ① 档案密码 -->
+    <section class="screen" id="screen-password">
+      <div class="screen-inner">
+        <div class="lock-ico">🔒</div>
+        <h1 class="screen-title">生日档案</h1>
+        <p class="screen-sub">这是一份被锁住的生日档案，<br>只有知道密码的人才能打开。</p>
+
+        <form id="pw-form" class="pw-form" autocomplete="off">
+          <input type="text" id="pw-input" inputmode="numeric" maxlength="8"
+                 placeholder="请输入档案密码" required>
+          <button type="submit" class="btn-primary">解锁档案</button>
+        </form>
+        <p class="pw-err" id="pw-err"></p>
+      </div>
+    </section>
+
+    <!-- ② 人机验证（9 图选择） -->
+    <section class="screen hidden" id="screen-captcha">
+      <div class="screen-inner">
+        <h1 class="screen-title">安全验证</h1>
+        <p class="screen-sub">请完成人机验证，证明你不是机器人 🤖</p>
+
+        <div class="captcha-box">
+          <p class="cap-prompt" id="cap-prompt">请选出所有正确的图片</p>
+          <div class="cap-grid" id="cap-grid"></div>
+          <button class="btn-primary" id="btn-captcha-verify">验证</button>
+          <p class="cap-err" id="cap-err"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 生日海报（仿 9.jpg 深色复古造型） -->
+    <section class="screen hidden" id="screen-poster">
+      <div class="screen-inner">
+        <div class="poster" id="poster">
+          <div class="poster-22" aria-hidden="true">22</div>
+          <div class="poster-glow" aria-hidden="true"></div>
+          <div class="poster-girl">
+            <img id="poster-girl-img" alt="卓玛" draggable="false">
+          </div>
+          <div class="poster-banner" aria-hidden="true">
+            <svg viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 22 Q150 62 296 22" stroke="#b06a85" stroke-width="3" fill="none"/>
+              <polygon points="30,31 40,31 35,52" fill="#ff8fb5"/>
+              <polygon points="70,39 80,39 75,60" fill="#ffd166"/>
+              <polygon points="110,45 120,45 115,66" fill="#8ed0ff"/>
+              <polygon points="150,47 160,47 155,68" fill="#8ce08c"/>
+              <polygon points="190,45 200,45 195,66" fill="#c58cff"/>
+              <polygon points="230,39 240,39 235,60" fill="#ff9f6f"/>
+              <polygon points="270,31 280,31 275,52" fill="#ff8fb5"/>
+            </svg>
+          </div>
+          <div class="poster-stars" aria-hidden="true"></div>
+          <div class="poster-hb" id="poster-hb">Happy Birthday!</div>
+
+          <div class="poster-stickers" id="poster-stickers">
+            <div class="sticker" data-type="hat">
+              <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+                <defs><filter id="crayon-hat" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
+                <g filter="url(#crayon-hat)" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M60 22 L16 118 L104 118 Z" fill="#ff8fb5" stroke="#e0557f" stroke-width="4"/>
+                  <circle cx="60" cy="48" r="5" fill="#ffd166"/>
+                  <circle cx="44" cy="64" r="5" fill="#ffffff"/>
+                  <circle cx="76" cy="64" r="5" fill="#ffffff"/>
+                  <circle cx="60" cy="84" r="5" fill="#ffd166"/>
+                  <circle cx="42" cy="100" r="4.5" fill="#8ed0ff"/>
+                  <circle cx="78" cy="100" r="4.5" fill="#8ed0ff"/>
+                  <rect x="14" y="110" width="92" height="16" rx="8" fill="#8ed0ff" stroke="#5f9fd0" stroke-width="3"/>
+                  <circle cx="60" cy="15" r="13" fill="#ffd166" stroke="#e0a83a" stroke-width="3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="sticker" data-type="glasses">
+              <svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
+                <defs><filter id="crayon-g" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
+                <g filter="url(#crayon-g)" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="46,14 54,31 73,34 58,45 63,63 46,54 30,63 34,45 19,34 38,31" fill="#ff8fb5" stroke="#e0557f" stroke-width="3.5"/>
+                  <polygon points="104,14 112,31 131,34 116,45 121,63 104,54 88,63 92,45 77,34 96,31" fill="#8ed0ff" stroke="#5f9fd0" stroke-width="3.5"/>
+                  <path d="M78 40 Q76 32 72 40" stroke="#5f9fd0" stroke-width="5" fill="none"/>
+                  <circle cx="52" cy="34" r="4" fill="#ffffff" opacity="0.85"/>
+                  <circle cx="110" cy="34" r="4" fill="#ffffff" opacity="0.85"/>
+                  <path d="M15 42 L4 37" stroke="#5f9fd0" stroke-width="5" fill="none"/>
+                  <path d="M135 42 L146 37" stroke="#5f9fd0" stroke-width="5" fill="none"/>
+                </g>
+              </svg>
+            </div>
+            <div class="sticker" data-type="cake">
+              <svg viewBox="0 0 120 145" xmlns="http://www.w3.org/2000/svg">
+                <defs><filter id="crayon-c" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
+                <g filter="url(#crayon-c)" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="14" y="76" width="92" height="36" rx="9" fill="#ffd166" stroke="#d99a2b" stroke-width="4"/>
+                  <rect x="22" y="56" width="76" height="26" rx="8" fill="#ff9db8" stroke="#e0557f" stroke-width="4"/>
+                  <rect x="30" y="38" width="60" height="22" rx="7" fill="#b9e4ff" stroke="#6fb3e0" stroke-width="4"/>
+                  <circle cx="40" cy="94" r="3" fill="#ff5c8a"/>
+                  <circle cx="55" cy="94" r="3" fill="#8ce08c"/>
+                  <circle cx="70" cy="94" r="3" fill="#c58cff"/>
+                  <circle cx="85" cy="94" r="3" fill="#ff5c8a"/>
+                  <circle cx="45" cy="70" r="3" fill="#ffffff"/>
+                  <circle cx="62" cy="70" r="3" fill="#ffd166"/>
+                  <circle cx="80" cy="70" r="3" fill="#ffffff"/>
+                  <line x1="45" y1="16" x2="45" y2="38" stroke="#e0557f" stroke-width="4"/>
+                  <line x1="75" y1="16" x2="75" y2="38" stroke="#6fb3e0" stroke-width="4"/>
+                  <ellipse cx="45" cy="10" rx="4.5" ry="8" fill="#ff9f1c" stroke="#e07a00" stroke-width="2.5"/>
+                  <ellipse cx="75" cy="10" rx="4.5" ry="8" fill="#ff9f1c" stroke="#e07a00" stroke-width="2.5"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-poster-next">继续，拆开礼物 →</button>
+      </div>
+    </section>
+
+    <!-- ④ 拆礼物（两个礼物柜） -->
+    <section class="screen hidden" id="screen-gift">
+      <div class="screen-inner">
+        <h1 class="screen-title">拆开你的礼物</h1>
+        <p class="screen-sub">点击礼物柜，拆开属于你的惊喜 🎁</p>
+
+        <div class="gift-layout">
+          <div class="gift-side" id="gift-side-0"></div>
+          <div class="gift-center">
+            <div class="gift-details" id="gift-details"></div>
+          </div>
+          <div class="gift-side" id="gift-side-1"></div>
+        </div>
+
+        <p class="gift-lock-hint" id="gift-lock-hint"></p>
+        <p class="gift-progress" id="gift-progress">已拆 0 / 2</p>
+
+        <button class="btn-primary" id="btn-gift-next" disabled>拆完所有礼物，进入祝福页 →</button>
+      </div>
+    </section>
+
+    <!-- ⑤ 祝福页（心形照片墙） -->
+    <section class="screen hidden" id="screen-final">
+      <!-- 顶部彩灯（星星 + 爱心） -->
+      <div class="string-lights" aria-hidden="true">
+        <svg class="string-line" style="left:0;width:50%;" viewBox="0 0 220 120" preserveAspectRatio="none"><path d="M0,0 Q110,100 220,55" fill="none" stroke="rgba(176,106,133,0.4)" stroke-width="2"/></svg>
+        <svg class="string-line" style="right:0;width:50%;" viewBox="0 0 220 120" preserveAspectRatio="none"><path d="M220,0 Q110,100 0,55" fill="none" stroke="rgba(176,106,133,0.4)" stroke-width="2"/></svg>
+        <i class="light star" style="--x:3%; --y:13px; --d:0s;">★</i>
+        <i class="light heart" style="--x:10%; --y:35px; --d:.15s;">♥</i>
+        <i class="light star" style="--x:17%; --y:51px; --d:.3s;">★</i>
+        <i class="light heart" style="--x:24%; --y:62px; --d:.45s;">♥</i>
+        <i class="light star" style="--x:31%; --y:68px; --d:.6s;">★</i>
+        <i class="light heart" style="--x:38%; --y:68px; --d:.75s;">♥</i>
+        <i class="light star" style="--x:44%; --y:63px; --d:.9s;">★</i>
+        <i class="light heart" style="--x:49%; --y:57px; --d:1.05s;">♥</i>
+        <i class="light star" style="--x:97%; --y:13px; --d:0s;">★</i>
+        <i class="light heart" style="--x:90%; --y:35px; --d:.15s;">♥</i>
+        <i class="light star" style="--x:83%; --y:51px; --d:.3s;">★</i>
+        <i class="light heart" style="--x:76%; --y:62px; --d:.45s;">♥</i>
+        <i class="light star" style="--x:69%; --y:68px; --d:.6s;">★</i>
+        <i class="light heart" style="--x:62%; --y:68px; --d:.75s;">♥</i>
+        <i class="light star" style="--x:56%; --y:63px; --d:.9s;">★</i>
+        <i class="light heart" style="--x:51%; --y:57px; --d:1.05s;">♥</i>
+      </div>
+
+      <div class="screen-inner final-inner">
+        <p class="final-date" id="final-date">12.11</p>
+        <p class="final-sub">生日快乐 🎂</p>
+
+        <div class="heart-wall" id="heart-wall">
+          <div class="heart-grid" id="heart-grid"></div>
+        </div>
+
+        <p class="edit-hint" id="edit-hint">编辑模式：拖动照片移动，右下角圆点缩放（横向拉宽 / 纵向拉高），上方圆点旋转</p>
+
+        <div class="final-actions">
+          <label class="btn-upload" for="photo-upload">📷 上传照片</label>
+          <input type="file" id="photo-upload" accept="image/*" multiple hidden>
+          <button class="btn-ghost" id="btn-clear-photos">清空照片</button>
+          <button class="btn-ghost" id="btn-edit-layout">✏️ 编辑布局</button>
+          <button class="btn-ghost" id="btn-reset-layout">重置布局</button>
+        </div>
+      </div>
+
+      <!-- 左右手写文案 -->
+      <div class="final-side-text side-left">这是我陪你过的<br>第四个生日</div>
+      <div class="final-side-text side-right">愿我们还有许多<br>这样的日子♥</div>
+
+      <!-- 手绘涂鸦装饰 -->
+      <svg class="doodle doodle-a" viewBox="0 0 60 60"><path d="M30 50 C15 38 10 26 17 18 C23 12 29 16 30 23 C31 16 37 12 43 18 C50 26 45 38 30 50 Z" fill="none" stroke="#c58cff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="doodle doodle-b" viewBox="0 0 60 60"><path d="M30 8 L35 24 L52 26 L38 37 L42 54 L30 45 L18 54 L22 37 L8 26 L25 24 Z" fill="none" stroke="#ff9f6f" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <svg class="doodle doodle-c" viewBox="0 0 60 60"><ellipse cx="30" cy="19" rx="6" ry="10" fill="none" stroke="#ff8fb5" stroke-width="2.5"/><ellipse cx="30" cy="41" rx="6" ry="10" fill="none" stroke="#ff8fb5" stroke-width="2.5"/><ellipse cx="19" cy="30" rx="10" ry="6" fill="none" stroke="#ff8fb5" stroke-width="2.5"/><ellipse cx="41" cy="30" rx="10" ry="6" fill="none" stroke="#ff8fb5" stroke-width="2.5"/><circle cx="30" cy="30" r="5" fill="#ffd166"/></svg>
+      <svg class="doodle doodle-d" viewBox="0 0 60 60"><path d="M30 6 L33 24 L51 30 L33 36 L30 54 L27 36 L9 30 L27 24 Z" fill="#ffd166" opacity="0.85"/></svg>
+      <svg class="doodle doodle-e" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="#8ed0ff" stroke-width="2.5"/><path d="M21 32 Q30 42 39 32" fill="none" stroke="#8ed0ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="24" r="2.5" fill="#8ed0ff"/><circle cx="38" cy="24" r="2.5" fill="#8ed0ff"/></svg>
+      <svg class="doodle doodle-f" viewBox="0 0 60 60"><circle cx="30" cy="30" r="12" fill="none" stroke="#ffd166" stroke-width="2.5"/><path d="M30 8 L30 14 M30 46 L30 52 M8 30 L14 30 M46 30 L52 30 M14 14 L18 18 M42 42 L46 46 M14 46 L18 42 M42 18 L46 14" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <svg class="doodle doodle-g" viewBox="0 0 60 60"><path d="M40 10 A20 20 0 1 0 40 50 A16 16 0 1 1 40 10 Z" fill="none" stroke="#c58cff" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <svg class="doodle doodle-h" viewBox="0 0 60 60"><path d="M22 46 L22 18 L40 14 L40 40" fill="none" stroke="#ff8fb5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="46" r="5" fill="none" stroke="#ff8fb5" stroke-width="2.5"/><circle cx="35" cy="40" r="5" fill="none" stroke="#ff8fb5" stroke-width="2.5"/></svg>
+      <svg class="doodle doodle-i" viewBox="0 0 175 135"><path d="M8 108 Q0 100 6 78" fill="none" stroke="#8ed0ff" stroke-width="3.5" stroke-linecap="round"/><path d="M30 120 Q30 66 48 66 Q66 66 66 120 Z" fill="none" stroke="#8ed0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M40 120 L40 106 M56 120 L56 106" stroke="#8ed0ff" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="42" r="20" fill="none" stroke="#8ed0ff" stroke-width="3.5"/><path d="M36 26 L34 10 L46 20" fill="none" stroke="#8ed0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 26 L62 10 L50 20" fill="none" stroke="#8ed0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M40 40 Q42 36 44 40 Q46 44 48 40" fill="none" stroke="#8ed0ff" stroke-width="2.5" stroke-linecap="round"/><path d="M52 40 Q54 36 56 40 Q58 44 60 40" fill="none" stroke="#8ed0ff" stroke-width="2.5" stroke-linecap="round"/><path d="M46 48 L48 50 L50 48" fill="none" stroke="#8ed0ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 50 Q48 54 45 54 M48 50 Q48 54 51 54" fill="none" stroke="#8ed0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M6 44 L24 44 M8 50 L22 48" stroke="#8ed0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M167 108 Q175 100 169 78" fill="none" stroke="#ff8fb5" stroke-width="3.5" stroke-linecap="round"/><path d="M88 120 Q88 76 104 76 Q120 76 120 120 Z" fill="none" stroke="#ff8fb5" stroke-width="3.5" stroke-linejoin="round"/><path d="M96 120 L96 106 M112 120 L112 106" stroke="#ff8fb5" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="76" r="16" fill="none" stroke="#ff8fb5" stroke-width="3.5"/><path d="M76 64 L80 50 L88 62" fill="none" stroke="#ff8fb5" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 66 L56 52 L66 60" fill="none" stroke="#ff8fb5" stroke-width="3.5" stroke-linejoin="round"/><path d="M64 74 Q66 71 68 74" fill="none" stroke="#ff8fb5" stroke-width="2.5" stroke-linecap="round"/><path d="M74 74 Q76 71 78 74" fill="none" stroke="#ff8fb5" stroke-width="2.5" stroke-linecap="round"/><path d="M68 80 L70 82 L72 80" fill="none" stroke="#ff8fb5" stroke-width="2.5" stroke-linejoin="round"/><path d="M70 82 Q70 85 67 85" fill="none" stroke="#ff8fb5" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </section>
+  </main>
+
+  <!-- 背景音乐（音频文件，路径见 js/config.js 的 music.src） -->
+  <audio id="bgm-audio" loop preload="auto"></audio>
+
+  <script src="js/config.js?v=3"></script>
+  <script src="js/main.js?v=3"></script>
+</body>
+</html>

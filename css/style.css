@@ -1,0 +1,794 @@
+/* =========================================================
+   卓玛 · 生日档案 样式（淡粉色主题）
+   ========================================================= */
+:root {
+  --pink-50: #f9f0f3;
+  --pink-100: #f2e2e8;
+  --pink-200: #e9d1da;
+  --pink-300: #dcbac7;
+  --pink-400: #cc9cb0;
+  --pink-500: #bd7d99;
+  --rose: #b06a85;
+  --rose-deep: #97546f;
+  --text: #7c3b52;
+  --text-deep: #5e2a3d;
+  --text-dim: #a06f82;
+  --card: #fffdfd;
+  --gold: #f0b25a;
+  --shadow: 0 16px 44px rgba(176, 106, 133, 0.20);
+  --shadow-strong: 0 20px 50px rgba(151, 84, 111, 0.30);
+  --radius: 20px;
+  --font-serif: "STKaiti", "KaiTi", "楷体", "Noto Serif SC", serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "微软雅黑", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Segoe Script", "Bradley Hand", "Brush Script MT", "STKaiti", "KaiTi", "楷体", cursive;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--pink-50);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 粉色牛皮纸质感背景：淡藕粉底 + 细颗粒纸纹 + 柔和高光 + 边缘做旧 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-color: #efc6d7;
+  background-image:
+    /* 边缘做旧（四周略深） */
+    radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(150, 96, 118, 0.10) 100%),
+    radial-gradient(900px 600px at 85% -5%, rgba(250, 224, 234, 0.6), transparent 60%),
+    radial-gradient(700px 500px at 10% 20%, rgba(255, 236, 242, 0.5), transparent 60%),
+    /* 牛皮纸细颗粒纹理（无缝平铺） */
+    url("../images/kraft-paper.png");
+}
+
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hidden { display: none !important; }
+
+/* ============ 音乐开关 ============ */
+.music-toggle {
+  position: fixed;
+  top: 46px;
+  right: 16px;
+  z-index: 90;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--pink-300);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--rose);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease;
+}
+.music-toggle:hover { transform: scale(1.1); }
+.music-toggle.playing { animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ 屏幕 ============ */
+#app { position: relative; }
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 20px 40px;
+}
+.screen-inner {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  animation: fadeUp 0.5s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.screen-title {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  letter-spacing: 4px;
+  color: var(--text-deep);
+  margin-bottom: 12px;
+}
+.screen-sub {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.9;
+  margin-bottom: 26px;
+}
+/* ============ 按钮 ============ */
+.btn-primary {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--pink-400), var(--rose));
+  border: none;
+  border-radius: 999px;
+  padding: 15px;
+  cursor: pointer;
+  box-shadow: var(--shadow-strong);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover { transform: translateY(-2px); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+/* ============ ① 档案密码 ============ */
+.lock-ico { font-size: 64px; margin-bottom: 6px; animation: float 2.6s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.pw-form { display: flex; flex-direction: column; gap: 14px; }
+.pw-form input {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  text-align: center;
+  letter-spacing: 4px;
+  color: var(--text-deep);
+  background: #fff;
+  border: 2px solid var(--pink-200);
+  border-radius: 16px;
+  padding: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pw-form input:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px rgba(255, 92, 138, 0.12);
+}
+.pw-form input.shake { animation: shake 0.4s ease; border-color: #ff4d6d; }
+.pw-err { min-height: 22px; font-size: 14px; color: #e13a5f; margin-top: 4px; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* ============ ② 人机验证（9 图选择） ============ */
+.captcha-box {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.cap-prompt {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-deep);
+  line-height: 1.7;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pink-200);
+  text-align: center;
+}
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.cap-grid.shake { animation: shake 0.4s ease; }
+.cap-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--pink-100);
+  border: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--text-dim);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.cap-cell:hover { transform: scale(1.03); }
+.cap-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center; /* 保持人像居中，裁切时不偏 */
+  display: block;
+}
+.cap-cell.selected { border-color: var(--rose); }
+.cap-mark {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.cap-cell.selected .cap-mark { opacity: 1; transform: scale(1); }
+.cap-err {
+  min-height: 20px;
+  font-size: 14px;
+  color: #e13a5f;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ============ ③ 生日海报（女孩透明抠图 + 手写文案，浅色） ============ */
+.poster {
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 1200 / 2670;
+  margin: 0 auto 20px;
+}
+.poster-22 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font-family: var(--font-hand);
+  font-size: 495px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(204, 156, 176, 0.45);
+  z-index: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dragging { cursor: grabbing; }
+.poster-glow {
+  position: absolute;
+  left: 35%;
+  top: 37%;
+  width: 140%;
+  height: 70%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 72%);
+}
+.poster-girl {
+  position: absolute;
+  left: 35%;
+  top: 37%;
+  width: 140%;
+  height: 70%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.poster-girl img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 22px rgba(151, 84, 111, 0.22));
+}
+.poster-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 5%, rgba(189, 125, 153, 0.75), transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 7%, rgba(240, 178, 90, 0.7), transparent 100%),
+    radial-gradient(1.5px 1.5px at 8% 30%, rgba(204, 156, 176, 0.65), transparent 100%),
+    radial-gradient(2px 2px at 92% 26%, rgba(176, 106, 133, 0.6), transparent 100%),
+    radial-gradient(1px 1px at 6% 52%, rgba(240, 178, 90, 0.6), transparent 100%),
+    radial-gradient(1.5px 1.5px at 94% 50%, rgba(204, 156, 176, 0.6), transparent 100%),
+    radial-gradient(2px 2px at 12% 74%, rgba(189, 125, 153, 0.65), transparent 100%),
+    radial-gradient(1.5px 1.5px at 90% 78%, rgba(240, 178, 90, 0.6), transparent 100%),
+    radial-gradient(1px 1px at 8% 90%, rgba(176, 106, 133, 0.55), transparent 100%),
+    radial-gradient(1.5px 1.5px at 86% 92%, rgba(204, 156, 176, 0.6), transparent 100%);
+}
+.poster-banner {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  width: 100%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+}
+.poster-banner svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+.poster-hb {
+  position: absolute;
+  left: 65%;
+  top: 50%;
+  transform-origin: left center;
+  transform: translateY(-50%) rotate(-8deg) scale(3, 5);
+  font-family: var(--font-hand);
+  font-size: 24px;
+  color: var(--rose);
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.poster-hb.show {
+  animation: hb-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes hb-pop {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-8deg) scale(0); }
+  100% { opacity: 1; transform: translateY(-50%) rotate(-8deg) scale(3, 5); }
+}
+.poster-stickers {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.sticker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sticker svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(151, 84, 111, 0.28));
+}
+.sticker.dragging { cursor: grabbing; z-index: 6; }
+.sticker.placed { animation: sticker-pop 0.5s ease; }
+@keyframes sticker-pop {
+  0% { transform: translate(-50%, -50%) scale(0.7); }
+  60% { transform: translate(-50%, -50%) scale(1.12); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ============ ④ 拆礼物（两个礼物柜） ============ */
+.gift-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.gift-side {
+  width: 72px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gift-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gift-cabinet {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px 4px 10px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  text-align: center;
+  border: 2px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.gift-cabinet:hover { transform: translateY(-4px); box-shadow: var(--shadow-strong); }
+.gift-cabinet.opened {
+  border-color: var(--rose);
+  background: linear-gradient(180deg, #fff, #fff0f5);
+}
+.gift-cabinet.opened .gift-cab-emoji { animation: float 1.4s ease-in-out; }
+.gift-cab-emoji { font-size: 30px; line-height: 1; }
+.gift-cab-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-deep);
+  margin-top: 6px;
+}
+.gift-cabinet.shake { animation: shake 0.4s ease; }
+.gift-progress {
+  font-size: 14px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+.gift-lock-hint {
+  min-height: 20px;
+  font-size: 14px;
+  color: #e13a5f;
+  margin-bottom: 6px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.gift-lock-hint.show { opacity: 1; }
+
+.gift-details { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+.gift-detail {
+  text-align: left;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.45s ease both;
+}
+.gift-detail.fading-out {
+  animation: fadeOut 0.22s ease forwards;
+}
+@keyframes fadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(6px); }
+}
+.gift-detail-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--text-deep);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+.gift-detail-text {
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.gift-detail img {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 12px;
+  display: block;
+}
+
+.gift-detail.scratch-card {
+  background: linear-gradient(160deg, #fffdf7, #ffe9f1);
+  border: 2px solid var(--pink-300);
+  border-radius: 18px;
+  padding: 10px 10px;
+  position: relative;
+}
+.gift-detail.scratch-card::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(247, 185, 85, 0.75);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.scratch-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 4px;
+  color: var(--rose);
+  margin-bottom: 6px;
+}
+.scratch-head::before,
+.scratch-head::after {
+  content: "✦";
+  color: var(--gold);
+  font-size: 13px;
+}
+.scratch-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.scratch-area {
+  position: relative;
+  width: 88%;
+  margin: 0 auto;
+  aspect-ratio: 1200 / 1587;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+  border: 2px dashed var(--gold);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.scratch-prize {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.7;
+  letter-spacing: 1px;
+  color: var(--text-deep);
+  white-space: pre-wrap;
+}
+.scratch-card .scratch-reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: fill;
+  opacity: 0;
+  transition: opacity 2.5s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.scratch-reveal.show { opacity: 1; }
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 2;
+}
+
+/* ============ ⑤ 祝福页（心形照片墙） ============ */
+.final-inner { max-width: 520px; }
+.final-date {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: bold;
+  letter-spacing: 6px;
+  color: var(--rose);
+  margin-bottom: 2px;
+}
+.final-sub { font-size: 14px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 20px; }
+
+.heart-wall {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto 14px;
+  aspect-ratio: 10 / 12;
+}
+.heart-grid {
+  position: absolute;
+  inset: 0;
+}
+.heart-photo {
+  position: absolute;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--pink-100);
+  border: 3px solid #fff;
+  box-shadow: 0 8px 20px rgba(255, 111, 159, 0.28);
+  cursor: pointer;
+}
+.heart-photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.heart-photo:hover { box-shadow: 0 12px 26px rgba(255, 92, 138, 0.42); z-index: 4; }
+.heart-photo.empty {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #fff, var(--pink-100));
+  border: 2px dashed var(--pink-300);
+  color: var(--pink-400);
+  font-size: 18px;
+  cursor: default;
+}
+.heart-photo.editable {
+  outline: 2px dashed var(--rose);
+  outline-offset: 2px;
+  cursor: move;
+  touch-action: none;
+}
+.resize-handle {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rose);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: nwse-resize;
+  z-index: 6;
+}
+.rotate-handle {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  z-index: 6;
+}
+.layer-btn {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rose);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 7;
+}
+.layer-up { left: 3px; top: 3px; }
+.layer-down { left: 3px; bottom: 3px; }
+
+.edit-hint {
+  display: none;
+  font-size: 13px;
+  color: var(--rose);
+  margin-bottom: 12px;
+}
+.edit-hint.show { display: block; }
+
+.final-actions {
+  display: none; /* 隐藏上传/清空/编辑/重置入口 */
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.btn-upload {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--rose), var(--pink-300));
+  border-radius: 999px;
+  padding: 13px 26px;
+  cursor: pointer;
+  box-shadow: var(--shadow-strong);
+  transition: transform 0.2s ease;
+}
+.btn-upload:hover { transform: translateY(-2px); }
+.btn-upload:active { transform: scale(0.97); }
+
+.btn-ghost {
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--rose);
+  background: transparent;
+  border: 1px solid var(--rose);
+  border-radius: 999px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-ghost:hover { background: var(--rose); color: #fff; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 380px) {
+  .screen-title { font-size: 28px; }
+  .final-date { font-size: 34px; }
+  .gift-cab-emoji { font-size: 34px; }
+  .gift-cab-title { font-size: 14px; }
+}
+@media (min-width: 900px) {
+  .screen-inner { max-width: 500px; }
+}
+
+/* ============ 祝福页装饰：彩灯 / 左右文案 / 涂鸦 ============ */
+#screen-final { position: relative; }
+
+.string-lights {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+.string-line {
+  position: absolute;
+  top: 0;
+  height: 120px;
+}
+.light {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-style: normal;
+  font-size: 22px;
+  animation: twinkle 1.7s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+.light.star { color: #ffd166; }
+.light.heart { color: #ff5c8a; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); text-shadow: 0 0 8px currentColor, 0 0 18px currentColor; }
+}
+
+.final-side-text {
+  position: absolute;
+  font-family: var(--font-hand);
+  font-size: 19px;
+  line-height: 1.8;
+  letter-spacing: 1px;
+  color: var(--text-deep);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  z-index: 5;
+}
+.side-left { left: 3%; top: 16%; transform: rotate(-6deg); }
+.side-right { right: 3%; bottom: 15%; transform: rotate(5deg); text-align: right; }
+
+.doodle {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  pointer-events: none;
+  z-index: 4;
+}
+.doodle-a { left: 5%; top: 40%; transform: rotate(-12deg); }
+.doodle-b { right: 6%; top: 32%; transform: rotate(10deg); }
+.doodle-c { left: 10%; bottom: 26%; transform: rotate(6deg); }
+.doodle-d { right: 4%; bottom: 32%; transform: rotate(-8deg); }
+.doodle-e { left: 22%; bottom: 9%; transform: rotate(-6deg); }
+.doodle-f { right: 23%; top: 13%; transform: rotate(8deg); }
+.doodle-g { left: 31%; top: 7%; transform: rotate(-10deg); }
+.doodle-h { right: 14%; bottom: 15%; transform: rotate(6deg); }
+.doodle-i { left: 4%; bottom: 8%; width: 150px; height: auto; transform: rotate(-3deg); }
