@@ -254,11 +254,24 @@
   var placedCount = 0;
   var POSTER_POS_KEY = "zhuoma_birthday_poster_positions";
 
-  function loadPosterPositions() {
+    function loadPosterPositions() {
+    // 这是你本地调试好的完美默认布局，供线上所有访客使用
+    var defaultPos = {
+      "n22": {"left":-67.7535,"top":56.985},
+      "girl": {"left":-86.316,"top":56.6635},
+      "hat": {"left":82.6667,"top":15.6944,"width":20,"placed":true},
+      "glasses": {"left":81.7778,"top":33.3006,"width":30,"placed":true},
+      "cake": {"left":82.8889,"top":53.8093,"width":37.4,"placed":true},
+      "banner": {"left":48.4375,"top":-5.3839,"width":242.222}
+    };
+
     try {
       var p = JSON.parse(localStorage.getItem(POSTER_POS_KEY));
-      return (p && typeof p === "object") ? p : {};
-    } catch (err) { return {}; }
+      // 如果本地有缓存（说明访客自己拖动过），用访客的；否则用我们写死的完美布局
+      return (p && typeof p === "object") ? p : defaultPos;
+    } catch (err) { 
+      return defaultPos; 
+    }
   }
 
   function savePosterPosition(key, left, top, width, placed) {
